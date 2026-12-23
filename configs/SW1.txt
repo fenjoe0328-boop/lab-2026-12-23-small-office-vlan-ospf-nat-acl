@@ -1,0 +1,23 @@
+enable
+configure terminal
+vlan 10
+ name Sales
+vlan 20
+ name Tech
+vlan 30
+ name Guest
+interface fastEthernet0/1
+ switchport mode access
+ switchport access vlan 10
+interface fastEthernet0/2
+ switchport mode access
+ switchport access vlan 20
+interface fastEthernet0/3
+ switchport mode access
+ switchport access vlan 30
+interface gigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+end
+show vlan brief
+show interfaces trunk

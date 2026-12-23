@@ -1,0 +1,15 @@
+enable
+configure terminal
+interface gigabitEthernet0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+interface gigabitEthernet0/1
+ ip address 203.0.113.1 255.255.255.248
+ no shutdown
+router ospf 1
+ network 10.0.0.0 0.0.0.3 area 0
+ network 203.0.113.0 0.0.0.7 area 0
+end
+show ip ospf neighbor
+show ip route ospf
+! Server: 203.0.113.2/29, 网关 203.0.113.1

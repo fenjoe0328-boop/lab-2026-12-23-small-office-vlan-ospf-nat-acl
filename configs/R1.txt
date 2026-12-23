@@ -1,0 +1,57 @@
+enable
+configure terminal
+! 单臂路由：先封装，后配 IP；物理口只 no shutdown
+interface gigabitEthernet0/0
+ no shutdown
+interface gigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.192
+ ip nat inside
+interface gigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.10.65 255.255.255.224
+ ip nat inside
+interface gigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.10.97 255.255.255.240
+ ip nat inside
+ ip access-group 100 in
+interface gigabitEthernet0/1
+ ip address 10.0.0.1 255.255.255.252
+ ip nat outside
+ no shutdown
+! DHCP：先排除，再建池
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.10.65 192.168.10.70
+ip dhcp excluded-address 192.168.10.97 192.168.10.100
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.192
+ default-router 192.168.10.1
+ dns-server 203.0.113.2
+ip dhcp pool VLAN20
+ network 192.168.10.64 255.255.255.224
+ default-router 192.168.10.65
+ dns-server 203.0.113.2
+ip dhcp pool VLAN30
+ network 192.168.10.96 255.255.255.240
+ default-router 192.168.10.97
+ dns-server 203.0.113.2
+! OSPF（反掩码）
+router ospf 1
+ network 192.168.10.0 0.0.0.63 area 0
+ network 192.168.10.64 0.0.0.31 area 0
+ network 192.168.10.96 0.0.0.15 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+! NAT overload
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 interface gigabitEthernet0/1 overload
+! 访客 ACL：deny 在前，最后 permit any any 防误杀
+access-list 100 deny ip 192.168.10.96 0.0.0.15 192.168.10.0 0.0.0.63
+access-list 100 deny ip 192.168.10.96 0.0.0.15 192.168.10.64 0.0.0.31
+access-list 100 permit ip any any
+end
+show ip interface brief
+show ip dhcp binding
+show ip ospf neighbor
+show ip route ospf
+show ip nat translations
