@@ -1,0 +1,1 @@
+# lab-2026-12-23-small-office-vlan-ospf-nat-acl
